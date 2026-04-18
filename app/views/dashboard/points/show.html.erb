@@ -1,0 +1,693 @@
+<div class="min-h-screen bg-gray-50 py-8">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <!-- Header -->
+    <div class="mb-8">
+      <div class="flex items-end justify-between">
+        <div>
+          <nav class="flex" aria-label="Breadcrumb">
+            <ol class="inline-flex items-center space-x-1 md:space-x-3">
+              <li class="inline-flex items-center">
+                <%= link_to dashboard_path, class: "inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-600" do %>
+                  <svg
+                    class="w-3 h-3 mr-2.5"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                  >
+                    <path
+                      d="m19.707 9.293-2-2-7-7a1 1 0 0 0-1.414 0l-7 7-2 2a1 1 0 0 0 1.414 1.414L2 10.414V18a2 2 0 0 0 2 2h3a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h3a2 2 0 0 0 2-2v-7.586l.293.293a1 1 0 0 0 1.414-1.414Z"
+                    />
+                  </svg>
+                  Dashboard
+                <% end %>
+              </li>
+              <li>
+                <div class="flex items-center">
+                  <svg
+                    class="w-3 h-3 text-gray-400 mx-1"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="m9 5 7 7-7 7"
+                    ></path>
+                  </svg>
+                  <%= link_to "Pontos", dashboard_points_path, class: "ml-1 text-sm font-medium text-gray-700 hover:text-blue-600 md:ml-2" %>
+                </div>
+              </li>
+              <li aria-current="page">
+                <div class="flex items-center">
+                  <svg
+                    class="w-3 h-3 text-gray-400 mx-1"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="m9 5 7 7-7 7"
+                    ></path>
+                  </svg>
+                  <span class="ml-1 text-sm font-medium text-gray-500 md:ml-2">
+                    <%= truncate(@point.title, length: 30) %>
+                  </span>
+                </div>
+              </li>
+            </ol>
+          </nav>
+          <h1 class="mt-2 text-3xl font-bold text-gray-900">
+            <%= @point.title %>
+          </h1>
+        </div>
+        <div class="flex space-x-3">
+          <%= link_to root_path(point: @point.slug), class: "inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 whitespace-nowrap" do %>
+            <svg
+              class="w-4 h-4 mr-2"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-1.447-.894L15 9m0 8V9m0 0L9 7"
+              ></path>
+            </svg>
+            Ver no mapa
+          <% end %>
+          <%= link_to dashboard_points_path, class: "inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" do %>
+            <svg
+              class="w-4 h-4 mr-2"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M10 19l-7-7m0 0l7-7m-7 7h18"
+              ></path>
+            </svg>
+            Voltar
+          <% end %>
+          <%= link_to edit_dashboard_point_path(@point), class: "inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" do %>
+            <svg
+              class="w-4 h-4 mr-2"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+              ></path>
+            </svg>
+            Editar
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="space-y-8">
+      <!-- Point Details Card -->
+      <div class="bg-white shadow-lg rounded-lg overflow-hidden">
+        <div class="px-6 py-4 border-b border-gray-200">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+              <% if @point.theme %>
+                <span
+                  class="
+                    inline-flex items-center px-3 py-1 rounded-full text-sm
+                    font-medium
+                  "
+                  style="background-color: <%= @point.theme.color || '#6B7280' %>20; color: <%= @point.theme.color || '#6B7280' %>;"
+                >
+                  <svg
+                    class="w-4 h-4 mr-1.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"
+                    ></path>
+                  </svg>
+                  <%= @point.theme.name %>
+                </span>
+              <% end %>
+              <% if @point.portfolio %>
+                <span
+                  class="
+                    inline-flex items-center px-3 py-1 rounded-full text-sm
+                    font-medium
+                  "
+                  style="background-color: <%= @point.portfolio.color || '#10B981' %>20; color: <%= @point.portfolio.color || '#10B981' %>;"
+                >
+                  <svg
+                    class="w-4 h-4 mr-1.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
+                    ></path>
+                  </svg>
+                  <%= @point.portfolio.name %>
+                </span>
+              <% end %>
+
+              <% if @point.intervention_type.present? %>
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-indigo-100 text-indigo-800">
+                  <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.591 1.066c1.543-.94 3.493.81 2.553 2.553a1.724 1.724 0 001.066 2.591c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.591c.94 1.543-.81 3.493-2.553 2.553a1.724 1.724 0 00-2.591 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.591-1.066c-1.543.94-3.493-.81-2.553-2.553a1.724 1.724 0 00-1.066-2.591c-1.756-.426-1.756-2.924 0-3.35.426-.104.787-.348 1.066-.673.28-.325.39-.742.307-1.166-.088-.45-.036-.92.155-1.336.24-.52.64-.98 1.182-1.296a1.724 1.724 0 002.591-1.066z"></path>
+                  </svg>
+                  <%= t("points.intervention_type.#{@point.intervention_type}") %>
+                </span>
+              <% end %>
+
+              <!-- Resolved Status -->
+              <% if @point.resolved? %>
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
+                  <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                  </svg>
+                  Resolvido
+                  <span class="ml-1.5 text-xs opacity-75">
+                    <%= @point.resolved_at.strftime("%d/%m/%Y") %>
+                  </span>
+                </span>
+              <% else %>
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-yellow-100 text-yellow-800">
+                  <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                  </svg>
+                  Por resolver
+                </span>
+              <% end %>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="px-6 py-6">
+          <div class="prose max-w-none">
+            <h3 class="text-lg font-medium text-gray-900 mb-4">Descrição</h3>
+            <div class="text-gray-700 whitespace-pre-wrap leading-relaxed">
+              <%= @point.description %>
+            </div>
+          </div>
+
+          <!-- Location Information -->
+          <div class="border-t border-gray-200 pt-6 mt-6">
+            <h3 class="text-lg font-medium text-gray-900 mb-4">Localização</h3>
+            <% if @point.has_coordinates? %>
+              <div class="space-y-3">
+                <div class="flex items-center text-sm text-gray-600">
+                  <svg
+                    class="h-4 w-4 mr-2 text-gray-400"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+                    ></path>
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+                    ></path>
+                  </svg>
+                  <span class="font-mono"><%= @point.coordinates_display %></span>
+                </div>
+                <div class="flex space-x-3">
+                  <% if @point.google_maps_url %>
+                    <a
+                      href="<%= @point.google_maps_url %>"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="
+                        inline-flex items-center px-3 py-1.5 border
+                        border-gray-300 shadow-sm text-xs font-medium
+                        rounded text-gray-700 bg-white hover:bg-gray-50
+                        focus:outline-none focus:ring-2 focus:ring-offset-2
+                        focus:ring-indigo-500
+                      "
+                    >
+                      <svg
+                        class="h-3 w-3 mr-1"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                        ></path>
+                      </svg>
+                      Ver no Google Maps
+                    </a>
+                  <% end %>
+                  <button
+                    onclick="navigator.clipboard.writeText('<%= @point.coordinates_display %>')"
+                    class="
+                      inline-flex items-center px-3 py-1.5 border
+                      border-gray-300 shadow-sm text-xs font-medium rounded
+                      text-gray-700 bg-white hover:bg-gray-50
+                      focus:outline-none focus:ring-2 focus:ring-offset-2
+                      focus:ring-indigo-500
+                    "
+                  >
+                    <svg
+                      class="h-3 w-3 mr-1"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
+                      ></path>
+                    </svg>
+                    Copiar Coordenadas
+                  </button>
+                </div>
+              </div>
+            <% else %>
+              <div class="text-gray-500 text-sm">
+                <svg
+                  class="h-4 w-4 mr-2 inline"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728L5.636 5.636m12.728 12.728L18.364 5.636M5.636 18.364l12.728-12.728"
+                  ></path>
+                </svg>
+                Localização não disponível
+              </div>
+            <% end %>
+          </div>
+        </div>
+        <div class="px-6 py-4 border-t border-gray-200 text-sm text-gray-500 flex justify-end">
+          Criado em <%= @point.created_at.strftime("%d/%m/%Y às %H:%M") %>
+        </div>
+      </div>
+
+      <!-- Photos Section -->
+      <% if @point.has_photos? %>
+        <div class="bg-white shadow-lg rounded-lg overflow-hidden">
+          <div class="px-6 py-4 border-b border-gray-200">
+            <h3 class="text-lg font-medium text-gray-900 flex items-center">
+              <svg
+                class="w-5 h-5 mr-2 text-gray-400"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                ></path>
+              </svg>
+              Fotos (
+              <%= @point.photo_count %>
+              )
+            </h3>
+          </div>
+          <div class="p-6">
+            <div
+              class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"
+              data-controller="photo-modal"
+            >
+              <% @point.photos_sorted.each_with_index do |photo, index| %>
+                <% photo_context = @point.get_photo_context(photo) %>
+                <div
+                  class="relative group cursor-pointer overflow-hidden rounded-lg"
+                  data-photo-modal-target="trigger"
+                  data-action="click->photo-modal#open"
+                  data-photo-modal-src-param="<%= rails_blob_path(photo) %>"
+                  data-photo-modal-caption-param="<%= @point.title %> - Foto <%= index + 1 %>"
+                  data-photo-modal-index-param="<%= index %>"
+                  data-photo-modal-context-param="<%= photo_context %>"
+                  data-context="<%= photo_context %>"
+                >
+                  <% if photo_context == "after" %>
+                    <div
+                      class="
+                        absolute top-0 left-0 z-10
+                        bg-green-600 text-white text-xs font-bold
+                        py-1 px-6 transform -rotate-45 -translate-x-4 translate-y-2
+                        shadow-md
+                      "
+                    >
+                      Depois
+                    </div>
+                  <% elsif photo_context == "before" %>
+                    <div
+                      class="
+                        absolute top-0 left-0 z-10
+                        bg-blue-600 text-white text-xs font-bold
+                        py-1 px-6 transform -rotate-45 -translate-x-4 translate-y-2
+                        shadow-md
+                      "
+                    >
+                      Antes
+                    </div>
+                  <% end %>
+                  <%= image_tag photo, class: "w-full h-48 object-cover shadow-sm hover:shadow-md transition-shadow duration-200",
+                      alt: "#{@point.title} - Foto #{index + 1}" %>
+                  <div
+                    class="
+                      absolute inset-0 bg-opacity-0
+                      group-hover:bg-opacity-20 transition-opacity
+                      duration-200 rounded-lg flex items-center
+                      justify-center
+                    "
+                  >
+                    <svg
+                      class="
+                        w-8 h-8 text-white opacity-0 group-hover:opacity-100
+                        transition-opacity duration-200
+                      "
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"
+                      ></path>
+                    </svg>
+                  </div>
+
+                  <div
+                    class="
+                      absolute bottom-2 right-2 bg-black bg-opacity-50
+                      text-white text-xs px-2 py-1 rounded
+                    "
+                  >
+                    <%= index + 1 %>/<%= @point.photo_count %>
+                  </div>
+                </div>
+              <% end %>
+
+              <!-- Photo Modal -->
+              <div
+                data-photo-modal-target="modal"
+                class="
+                  fixed inset-0 z-50 hidden bg-black bg-opacity-75 flex
+                  items-center justify-center p-4
+                "
+                data-action="click->photo-modal#clickOutside"
+              >
+                <div class="relative max-w-4xl max-h-[85vh]">
+                  <!-- Context Ribbon -->
+                  <div
+                    data-photo-modal-target="ribbon"
+                    class="
+                      hidden absolute top-0 left-0 z-10
+                      bg-blue-600 text-white text-xs font-bold
+                      py-1 px-8 transform -rotate-45 -translate-x-6 translate-y-3
+                      shadow-md
+                    "
+                  >
+                    Antes
+                  </div>
+
+                  <img
+                    data-photo-modal-target="image"
+                    src=""
+                    alt=""
+                    class="max-w-full max-h-[85vh] object-contain rounded-lg"
+                  >
+
+                  <!-- Close Button -->
+                  <button
+                    data-action="click->photo-modal#close"
+                    class="
+                      absolute top-4 right-4 text-white bg-black
+                      bg-opacity-50 hover:bg-opacity-75 rounded-full p-2
+                      focus:outline-none
+                    "
+                  >
+                    <svg
+                      class="w-6 h-6"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M6 18L18 6M6 6l12 12"
+                      ></path>
+                    </svg>
+                  </button>
+
+                  <!-- Navigation Buttons -->
+                  <button
+                    data-action="click->photo-modal#previous"
+                    class="
+                      absolute left-4 top-1/2 transform -translate-y-1/2
+                      text-white bg-black bg-opacity-50 hover:bg-opacity-75
+                      rounded-full p-2 focus:outline-none
+                    "
+                  >
+                    <svg
+                      class="w-6 h-6"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M15 19l-7-7 7-7"
+                      ></path>
+                    </svg>
+                  </button>
+
+                  <button
+                    data-action="click->photo-modal#next"
+                    class="
+                      absolute right-4 top-1/2 transform -translate-y-1/2
+                      text-white bg-black bg-opacity-50 hover:bg-opacity-75
+                      rounded-full p-2 focus:outline-none
+                    "
+                  >
+                    <svg
+                      class="w-6 h-6"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M9 5l7 7-7 7"
+                      ></path>
+                    </svg>
+                  </button>
+
+                  <!-- Caption and Counter -->
+                  <div
+                    class="
+                      absolute bottom-4 left-4 right-4 text-white bg-black
+                      bg-opacity-50 rounded px-4 py-2
+                    "
+                  >
+                    <div class="flex items-center justify-between">
+                      <div
+                        data-photo-modal-target="caption"
+                        class="flex-1 text-center"
+                      ></div>
+                      <div class="photo-counter text-sm opacity-75 ml-4"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% else %>
+        <div class="bg-white shadow-lg rounded-lg overflow-hidden">
+          <div class="px-6 py-8 text-center">
+            <svg
+              class="mx-auto h-16 w-16 text-gray-400 mb-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+              ></path>
+            </svg>
+
+            <h3 class="text-lg font-medium text-gray-900 mb-2">Nenhuma foto</h3>
+
+            <p class="text-gray-500 mb-4">
+              Este ponto ainda não possui fotos anexadas.
+            </p>
+
+            <%= link_to edit_dashboard_point_path(@point), class: "inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" do %>
+              <svg
+                class="w-4 h-4 mr-2"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 4v16m8-8H4"
+                ></path>
+              </svg>
+              Adicionar Fotos
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+
+      <!-- Additional Info -->
+      <div class="bg-white shadow-lg rounded-lg overflow-hidden">
+        <div class="px-6 py-4 border-b border-gray-200">
+          <h3 class="text-lg font-medium text-gray-900">
+            Informações Adicionais
+          </h3>
+        </div>
+        <div class="px-6 py-6">
+          <dl class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
+            <div>
+              <dt class="text-sm font-medium text-gray-500">Tema</dt>
+              <dd class="mt-1 text-sm text-gray-900">
+                <%= @point.theme&.name || 'Não definido' %>
+                <% if @point.theme&.description.present? %>
+                  <p class="text-xs text-gray-500 mt-1">
+                    <%= @point.theme.description %>
+                  </p>
+                <% end %>
+              </dd>
+            </div>
+
+            <div>
+              <dt class="text-sm font-medium text-gray-500">Pelouro</dt>
+              <dd class="mt-1 text-sm text-gray-900">
+                <%= @point.portfolio&.name || 'Não definido' %>
+                <% if @point.portfolio&.description.present? %>
+                  <p class="text-xs text-gray-500 mt-1">
+                    <%= @point.portfolio.description %>
+                  </p>
+                <% end %>
+              </dd>
+            </div>
+
+            <div>
+              <dt class="text-sm font-medium text-gray-500">Endereço</dt>
+              <dd class="mt-1 text-sm text-gray-900">
+                <%= @point.address.present? ? @point.address : 'Não definido' %>
+              </dd>
+            </div>
+
+            <div>
+              <dt class="text-sm font-medium text-gray-500">Data de Criação</dt>
+              <dd class="mt-1 text-sm text-gray-900">
+                <%= @point.created_at.strftime("%d de %B de %Y às %H:%M") %>
+              </dd>
+            </div>
+
+            <div>
+              <dt class="text-sm font-medium text-gray-500">
+                Última Atualização
+              </dt>
+              <dd class="mt-1 text-sm text-gray-900">
+                <%= @point.updated_at.strftime("%d de %B de %Y às %H:%M") %>
+              </dd>
+            </div>
+
+            <div>
+              <dt class="text-sm font-medium text-gray-500">Total de Fotos</dt>
+              <dd class="mt-1 text-sm text-gray-900">
+                <%= @point.photo_count %> fotos
+              </dd>
+            </div>
+
+            <div>
+              <dt class="text-sm font-medium text-gray-500">Criado por</dt>
+              <dd class="mt-1 text-sm text-gray-900">
+                <%= @point.user.email %>
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex justify-end space-x-3">
+        <%= link_to dashboard_point_path(@point),
+            method: :delete,
+            class: "inline-flex items-center px-4 py-2 border border-red-300 rounded-md shadow-sm text-sm font-medium text-red-700 bg-white hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500",
+            data: {
+              controller: "confirmation",
+              action: "click->confirmation#confirm",
+              confirmation_message_value: "Tem certeza que deseja remover este ponto? Esta ação não pode ser desfeita."
+            } do %>
+          <svg
+            class="w-4 h-4 mr-2"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+            ></path>
+          </svg>
+          Remover Ponto
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

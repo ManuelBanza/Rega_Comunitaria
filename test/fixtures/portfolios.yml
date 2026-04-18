@@ -1,0 +1,19 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+dau:
+  name: "DAU"
+  description: "Divisão de Ambiente Urbano"
+  color: "#10B981"
+  active: true
+
+dep:
+  name: "DEP"
+  description: "Divisão de Espaço Público"
+  color: "#F59E0B"
+  active: true
+
+dis:
+  name: "DIS"
+  description: "Divisão de Intervenção Social"
+  color: "#8B5CF6"
+  active: true

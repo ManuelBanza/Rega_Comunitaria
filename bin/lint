@@ -1,0 +1,30 @@
+#!/usr/bin/env ruby
+
+require "bundler/setup"
+
+# Simple script to run standard linting
+puts "Running Standard Ruby linter..."
+
+if ARGV.include?("--fix")
+  puts "Applying automatic fixes..."
+  system("bundle exec standardrb --fix")
+elsif ARGV.include?("--fix-unsafely")
+  puts "Applying ALL fixes (including potentially unsafe ones)..."
+  system("bundle exec standardrb --fix-unsafely")
+elsif ARGV.include?("--help") || ARGV.include?("-h")
+  puts <<~HELP
+    Usage: bin/lint [options]
+
+    Options:
+      --fix           Apply safe automatic fixes
+      --fix-unsafely  Apply all fixes (potentially unsafe)
+      --help, -h      Show this help message
+
+    Examples:
+      bin/lint                # Check code style
+      bin/lint --fix          # Fix code style issues automatically
+      bin/lint --fix-unsafely # Fix all issues (use with caution)
+  HELP
+else
+  system("bundle exec standardrb")
+end

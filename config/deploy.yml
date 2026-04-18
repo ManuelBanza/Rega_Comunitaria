@@ -1,0 +1,142 @@
+# Name of your application. Used to uniquely configure containers.
+service: mepa
+
+# Name of the container image (use your-user/app-name on external registries).
+image: metade/mepa
+
+# Deploy to these servers.
+servers:
+  web:
+    - 128.140.59.174
+  # job:
+  #   hosts:
+  #     - 192.168.0.1
+  #   cmd: bin/jobs
+
+# Enable SSL auto certification via Let's Encrypt and allow for multiple apps on a single web server.
+# If used with Cloudflare, set encryption mode in SSL/TLS setting to "Full" to enable CF-to-app encryption.
+#
+# Using an SSL proxy like this requires turning on config.assume_ssl and config.force_ssl in production.rb!
+#
+# Don't use this when deploying to multiple web servers (then you have to terminate SSL at your load balancer).
+#
+proxy:
+  ssl: true
+  host: mepa-teste.metade.org
+  app_port: 3000
+  healthcheck:
+    path: /up
+
+# Where you keep your container images.
+registry:
+  # Use GitHub Container Registry or Docker Hub
+  # server: ghcr.io # metade: commetented out to use docker hub
+  username: metade
+
+  # Always use an access token rather than real password when possible.
+  password:
+    - KAMAL_REGISTRY_PASSWORD
+
+# Inject ENV variables into containers (secrets come from .kamal/secrets).
+env:
+  secret:
+    - RAILS_MASTER_KEY
+    - HETZNER_ACCESS_KEY
+    - HETZNER_SECRET_KEY
+    - LITESTREAM_ACCESS_KEY_ID
+    - LITESTREAM_SECRET_ACCESS_KEY
+    - HETZNER_BUCKET
+    - HETZNER_REGION
+    - HETZNER_ENDPOINT
+    - LITESTREAM_REPLICA_BUCKET
+    - LITESTREAM_REPLICA_ENDPOINT
+    - LITESTREAM_REPLICA_REGION
+    - MAPTILER_API_KEY
+    - SENTRY_DSN
+  clear:
+    # Run the Solid Queue Supervisor inside the web server's Puma process to do jobs.
+    # When you start using multiple servers, you should split out job processing to a dedicated machine.
+    SOLID_QUEUE_IN_PUMA: true
+
+    # Set number of processes dedicated to Solid Queue (default: 1)
+    # JOB_CONCURRENCY: 3
+
+    # Set number of cores available to the application on each server (default: 1).
+    # WEB_CONCURRENCY: 2
+
+    # Log everything from Rails
+    # RAILS_LOG_LEVEL: debug
+
+# Aliases are triggered with "bin/kamal <alias>". You can overwrite arguments on invocation:
+# "bin/kamal logs -r job" will tail logs from the first server in the job section.
+aliases:
+  console: app exec --interactive --reuse "bin/rails console"
+  shell: app exec --interactive --reuse "bash"
+  logs: app logs -f
+  dbc: app exec --interactive --reuse "bin/rails dbconsole --include-password"
+  litestream: accessory exec litestream --interactive --reuse "litestream"
+  restore: accessory exec litestream --interactive --reuse "litestream restore -if-replica-exists /data/production.sqlite3"
+
+# Use a persistent storage volume for sqlite database files and local Active Storage files.
+# Recommended to change this to a mounted volume path that is backed up off server.
+volumes:
+  - "mepa_storage:/rails/storage"
+
+# Bridge fingerprinted assets, like JS and CSS, between versions to avoid
+# hitting 404 on in-flight requests. Combines all files from new and old
+# version inside the asset_path.
+asset_path: /rails/public/assets
+
+# Configure the image builder.
+builder:
+  arch: amd64
+
+  # # Build image via remote server (useful for faster amd64 builds on arm64 computers)
+  # remote: ssh://docker@docker-builder-server
+  #
+  # # Pass arguments and secrets to the Docker build process
+  # args:
+  #   RUBY_VERSION: ruby-3.3.10
+  # secrets:
+  #   - GITHUB_TOKEN
+  #   - RAILS_MASTER_KEY
+
+# Use a different ssh user than root
+# ssh:
+#   user: app
+
+# Use accessory services (secrets come from .kamal/secrets).
+accessories:
+  litestream:
+    image: litestream/litestream:0.3.13
+    host: 128.140.59.174
+    volumes:
+      - "mepa_storage:/data"
+    env:
+      secret:
+        - LITESTREAM_ACCESS_KEY_ID
+        - LITESTREAM_SECRET_ACCESS_KEY
+        - LITESTREAM_REPLICA_BUCKET
+        - LITESTREAM_REPLICA_ENDPOINT
+        - LITESTREAM_REPLICA_REGION
+    files:
+      - ./config/litestream.yml:/etc/litestream.yml
+    cmd: replicate
+    options:
+      health-cmd: "litestream version"
+      health-interval: "30s"
+      health-timeout: "10s"
+      health-retries: 3
+# Configure traffic routing.
+# traefik:
+#   options:
+#     publish:
+#       - "443:443"
+#     volume:
+#       - "/letsencrypt/acme.json:/letsencrypt/acme.json"
+#   args:
+#     entrypoints.web.address: ":80"
+#     entrypoints.websecure.address: ":443"
+#     certificatesresolvers.letsencrypt.acme.tlschallenge: true
+#     certificatesresolvers.letsencrypt.acme.email: "your-email@example.com"
+#     certificatesresolvers.letsencrypt.acme.storage: "/letsencrypt/acme.json"

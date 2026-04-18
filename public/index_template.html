@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rega Comunit&#225;ria &middot; Arroios</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f1f5f9; overflow: hidden; height: 100vh; }
+    #map { position: fixed; inset: 0; top: 56px; }
+
+    /* ── Topbar ── */
+    #topbar {
+      position: fixed; top: 0; left: 0; right: 0; height: 56px; z-index: 1100;
+      background: #fff; border-bottom: 1px solid #e2e8f0;
+      display: flex; align-items: center; padding: 0 14px; gap: 10px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.06);
+    }
+    .tb-brand { display: flex; align-items: center; gap: 8px; white-space: nowrap; flex-shrink: 0; }
+    .tb-brand h1 { font-size: 14px; font-weight: 700; color: #0f172a; }
+    .tb-sep  { color: #e2e8f0; font-size: 20px; flex-shrink: 0; }
+    .tb-sub  { font-size: 13px; color: #94a3b8; white-space: nowrap; flex-shrink: 0; }
+
+    /* Search bar */
+    #search-wrap {
+      flex: 1; position: relative; max-width: 380px; margin: 0 auto;
+    }
+    #search-input {
+      width: 100%; padding: 7px 14px 7px 36px;
+      border: 1px solid #e2e8f0; border-radius: 9px;
+      font-size: 13px; color: #1e293b; background: #f8fafc;
+      outline: none; transition: all .15s;
+    }
+    #search-input:focus { border-color: #94a3b8; background: #fff; box-shadow: 0 0 0 3px rgba(148,163,184,.15); }
+    #search-icon {
+      position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+      color: #94a3b8; pointer-events: none; font-size: 14px;
+    }
+    #search-results {
+      display: none; position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.1); overflow: hidden; z-index: 2000;
+    }
+    .sr-item {
+      padding: 10px 14px; font-size: 13px; color: #374151; cursor: pointer;
+      border-bottom: 1px solid #f1f5f9; transition: background .1s;
+    }
+    .sr-item:last-child { border-bottom: none; }
+    .sr-item:hover { background: #f8fafc; }
+    .sr-name  { font-weight: 600; color: #0f172a; }
+    .sr-sub   { font-size: 11px; color: #94a3b8; margin-top: 1px; }
+    .sr-empty { padding: 12px 14px; font-size: 13px; color: #94a3b8; }
+
+    .tb-btn {
+      display: flex; align-items: center; gap: 6px; flex-shrink: 0;
+      padding: 6px 11px; border-radius: 8px; border: 1px solid #e2e8f0;
+      background: #f8fafc; color: #475569; font-size: 13px; font-weight: 500;
+      cursor: pointer; transition: all .15s; white-space: nowrap;
+    }
+    .tb-btn:hover { background: #f1f5f9; border-color: #cbd5e1; }
+    .tb-btn.active { background: #eef2ff; border-color: #818cf8; color: #4f46e5; }
+    .chip {
+      padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 600;
+      background: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0; white-space: nowrap;
+    }
+    #stats { display: flex; gap: 8px; flex-shrink: 0; }
+
+    /* ── Side panel ── */
+    #panel {
+      position: fixed; top: 56px; right: 0; bottom: 0; width: 360px; z-index: 1000;
+      background: #fff; border-left: 1px solid #e2e8f0;
+      box-shadow: -4px 0 20px rgba(0,0,0,.06);
+      display: flex; flex-direction: column;
+      transform: translateX(100%); transition: transform .3s cubic-bezier(.4,0,.2,1);
+    }
+    #panel.open { transform: translateX(0); }
+    #panel-header { padding: 18px 18px 14px; border-bottom: 1px solid #f1f5f9; background: #fafafa; position: relative; }
+    #panel-close {
+      position: absolute; top: 14px; right: 14px; width: 28px; height: 28px;
+      border-radius: 50%; border: 1px solid #e2e8f0; background: #fff;
+      color: #94a3b8; font-size: 16px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; transition: all .15s;
+    }
+    #panel-close:hover { background: #f1f5f9; color: #475569; }
+    #panel-tree-name { font-size: 16px; font-weight: 700; color: #0f172a; margin-right: 36px; margin-bottom: 3px; }
+    #panel-tree-sci  { font-size: 12px; color: #64748b; font-style: italic; margin-bottom: 6px; }
+    #panel-tree-addr { font-size: 12px; color: #94a3b8; margin-bottom: 8px; }
+    #panel-last-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+    #panel-body { flex: 1; overflow-y: auto; padding: 16px; }
+    #panel-body::-webkit-scrollbar { width: 4px; }
+    #panel-body::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 2px; }
+    .section-title { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #94a3b8; margin-bottom: 10px; }
+    .hist-list { display: flex; flex-direction: column; gap: 6px; }
+    .hist-item { display: flex; align-items: center; gap: 10px; padding: 9px 11px; background: #f8fafc; border-radius: 8px; border: 1px solid #f1f5f9; }
+    .hist-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; flex-shrink: 0; }
+    .hist-date { font-size: 13px; color: #374151; font-weight: 500; flex: 1; }
+    .hist-time { font-size: 11px; color: #94a3b8; }
+    .hist-del { width: 22px; height: 22px; border-radius: 50%; border: 1px solid #e2e8f0; background: #fff; color: #94a3b8; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .15s; }
+    .hist-del:hover { background: #fee2e2; border-color: #fca5a5; color: #ef4444; }
+    .hist-empty { font-size: 13px; color: #94a3b8; padding: 8px 0; }
+    #panel-footer { display: flex; gap: 8px; padding: 14px; border-top: 1px solid #f1f5f9; }
+    .pfooter-btn { flex: 1; padding: 11px 8px; border-radius: 10px; border: none; font-size: 13px; font-weight: 700; cursor: pointer; transition: opacity .15s; }
+    .pfooter-water { background: linear-gradient(135deg,#22c55e,#16a34a); color: #fff; box-shadow: 0 2px 10px rgba(34,197,94,.25); }
+    .pfooter-water:hover { opacity: .9; }
+    .pfooter-edit { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0 !important; }
+    .pfooter-edit:hover { background: #e2e8f0; }
+
+    /* ── Draw hint ── */
+    #draw-hint {
+      display: none; position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%);
+      z-index: 1100; background: #fff; border: 1px solid #c7d2fe; border-radius: 12px;
+      padding: 10px 18px; box-shadow: 0 4px 20px rgba(79,70,229,.15);
+      align-items: center; gap: 14px; white-space: nowrap;
+    }
+    #draw-hint span { font-size: 13px; color: #4f46e5; font-weight: 500; }
+    .hint-btn { padding: 5px 12px; border-radius: 7px; border: none; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .hint-ok { background: #4f46e5; color: #fff; } .hint-ok:hover { background: #4338ca; }
+    .hint-cx { background: #f1f5f9; color: #64748b; } .hint-cx:hover { background: #e2e8f0; }
+
+    /* ── Water modal ── */
+    #water-modal { display: none; position: fixed; inset: 0; z-index: 2000; background: rgba(15,23,42,.35); backdrop-filter: blur(4px); align-items: center; justify-content: center; }
+    #water-modal.show { display: flex; }
+    .modal-box { background: #fff; border-radius: 16px; padding: 28px; width: 380px; box-shadow: 0 20px 60px rgba(0,0,0,.15); border: 1px solid #e2e8f0; }
+    .modal-box h3 { font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 4px; }
+    .modal-sub  { font-size: 13px; color: #64748b; margin-bottom: 20px; }
+    .modal-label { font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 6px; display: block; }
+    .modal-input { width: 100%; padding: 10px 12px; border-radius: 9px; border: 1px solid #e2e8f0; font-size: 14px; color: #1e293b; background: #f8fafc; margin-bottom: 18px; outline: none; transition: border-color .15s; }
+    .modal-input:focus { border-color: #818cf8; background: #fff; }
+    #modal-remove-row { display: none; margin-bottom: 10px; }
+    #modal-remove-row.show { display: block; }
+    .modal-remove-btn { width: 100%; padding: 10px; border-radius: 9px; border: 1px solid #fca5a5; background: #fff; color: #ef4444; font-size: 13px; font-weight: 600; cursor: pointer; transition: all .15s; }
+    .modal-remove-btn:hover { background: #fee2e2; }
+    .modal-actions { display: flex; gap: 10px; }
+    .modal-btn { flex: 1; padding: 11px; border-radius: 9px; border: none; font-size: 14px; font-weight: 600; cursor: pointer; transition: all .15s; }
+    .modal-cancel  { background: #f1f5f9; color: #64748b; } .modal-cancel:hover  { background: #e2e8f0; }
+    .modal-confirm { background: linear-gradient(135deg,#22c55e,#16a34a); color: #fff; box-shadow: 0 2px 10px rgba(34,197,94,.2); } .modal-confirm:hover { opacity: .9; }
+
+    /* ── Legend ── */
+    #legend {
+      position: fixed; bottom: 16px; left: 16px; z-index: 999;
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;
+      padding: 12px 14px; min-width: 210px; box-shadow: 0 2px 12px rgba(0,0,0,.07);
+    }
+    #legend h4 { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: #94a3b8; margin-bottom: 9px; }
+    .leg-row { display: flex; align-items: center; gap: 9px; margin-bottom: 6px; }
+    .leg-dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; border: 1.5px solid rgba(0,0,0,.1); }
+    .leg-label { font-size: 11px; color: #374151; font-weight: 500; }
+    .leg-sub   { font-size: 10px; color: #94a3b8; margin-left: auto; white-space: nowrap; }
+
+    /* ── Loading ── */
+    #loading { position: fixed; inset: 0; background: #f8fafc; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; transition: opacity .4s; }
+    #loading.hidden { opacity: 0; pointer-events: none; }
+    .spinner { width: 44px; height: 44px; border: 3px solid #e2e8f0; border-top-color: #22c55e; border-radius: 50%; animation: spin .7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #loading-title { font-size: 18px; font-weight: 700; color: #0f172a; }
+    #loading-text  { font-size: 13px; color: #64748b; }
+
+    /* ── Toast ── */
+    #toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(20px); background: #1e293b; color: #f1f5f9; padding: 9px 18px; border-radius: 99px; font-size: 13px; font-weight: 500; z-index: 3000; opacity: 0; transition: all .25s; pointer-events: none; white-space: nowrap; }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Leaflet */
+    .dark-tip { background: #0f172a !important; border: 1px solid #334155 !important; color: #e2e8f0 !important; border-radius: 8px !important; padding: 7px 11px !important; font-size: 12px !important; box-shadow: 0 4px 16px rgba(0,0,0,.2) !important; }
+    .dark-tip::before { display: none !important; }
+    .leaflet-control-zoom a { background: #fff !important; color: #475569 !important; border-color: #e2e8f0 !important; }
+    .leaflet-control-zoom a:hover { background: #f1f5f9 !important; }
+    .leaflet-control-attribution { background: rgba(255,255,255,.8) !important; color: #94a3b8 !important; font-size: 10px !important; }
+  </style>
+</head>
+<body>
+
+<div id="loading">
+  <div class="spinner"></div>
+  <div id="loading-title">&#127807; Rega Comunit&#225;ria</div>
+  <div id="loading-text">A carregar arvoredo&#8230;</div>
+</div>
+
+<div id="topbar">
+  <div class="tb-brand">
+    <span style="font-size:19px">&#127807;</span>
+    <h1>Rega Comunit&#225;ria</h1>
+  </div>
+  <span class="tb-sep">|</span>
+  <span class="tb-sub">Arroios</span>
+
+  <!-- Search bar -->
+  <div id="search-wrap">
+    <span id="search-icon">&#128269;</span>
+    <input id="search-input" type="search" placeholder="Pesquisar morada em Arroios&#8230;" autocomplete="off" spellcheck="false" oninput="onSearch(this.value)" onblur="hideResults()" onfocus="if(this.value.length>2)showResults()"/>
+    <div id="search-results"></div>
+  </div>
+
+  <button class="tb-btn" id="btn-select" onclick="toggleDraw()">&#9998; Selecionar &#193;rea</button>
+  <div id="stats">
+    <span class="chip" id="chip-trees">&#8212;</span>
+    <span class="chip" id="chip-today">0 hoje</span>
+  </div>
+</div>
+
+<div id="map"></div>
+
+<div id="draw-hint">
+  <span>&#128394; Clica para adicionar pontos</span>
+  <div style="display:flex;gap:8px">
+    <button class="hint-btn hint-ok" onclick="finishDraw()">&#10003; Terminar</button>
+    <button class="hint-btn hint-cx" onclick="cancelDraw()">&#10005; Cancelar</button>
+  </div>
+</div>
+
+<div id="legend">
+  <h4>&#218;ltima rega</h4>
+  <div class="leg-row"><div class="leg-dot" style="background:#16a34a"></div><span class="leg-label">Est&#225;vel</span><span class="leg-sub">0&#8211;4 dias</span></div>
+  <div class="leg-row"><div class="leg-dot" style="background:#4ade80"></div><span class="leg-label">Vigil&#226;ncia</span><span class="leg-sub">5&#8211;7 dias</span></div>
+  <div class="leg-row"><div class="leg-dot" style="background:#eab308"></div><span class="leg-label">Programar</span><span class="leg-sub">8&#8211;10 dias</span></div>
+  <div class="leg-row"><div class="leg-dot" style="background:#f97316"></div><span class="leg-label">Priorit&#225;rio</span><span class="leg-sub">11&#8211;14 dias</span></div>
+  <div class="leg-row"><div class="leg-dot" style="background:#ef4444"></div><span class="leg-label">Urgente</span><span class="leg-sub">15&#8211;21 dias</span></div>
+  <div class="leg-row"><div class="leg-dot" style="background:#881337"></div><span class="leg-label">Cr&#237;tico</span><span class="leg-sub">&gt;21 dias</span></div>
+  <div class="leg-row"><div class="leg-dot" style="background:#94a3b8"></div><span class="leg-label">Nunca regada</span><span class="leg-sub">&#8212;</span></div>
+</div>
+
+<div id="panel">
+  <div id="panel-header">
+    <button id="panel-close" onclick="closePanel()">&#10005;</button>
+    <div id="panel-tree-name">&#8212;</div>
+    <div id="panel-tree-sci"></div>
+    <div id="panel-tree-addr"></div>
+    <span id="panel-last-badge"></span>
+  </div>
+  <div id="panel-body"></div>
+  <div id="panel-footer">
+    <button class="pfooter-btn pfooter-water" onclick="openWaterModal('single','now')">&#128167; Reguei agora!</button>
+    <button class="pfooter-btn pfooter-edit"  onclick="openWaterModal('single','edit')">&#9998; Editar</button>
+  </div>
+</div>
+
+<div id="water-modal">
+  <div class="modal-box">
+    <h3 id="modal-title">&#128167; Registar Rega</h3>
+    <div class="modal-sub" id="modal-sub"></div>
+    <label class="modal-label">Data e hora da rega</label>
+    <input type="datetime-local" class="modal-input" id="water-dt"/>
+    <div id="modal-remove-row">
+      <button class="modal-remove-btn" onclick="confirmRemoveWaterings()">&#10005; Remover &#250;ltima rega das &#225;rvores selecionadas</button>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn modal-cancel"  onclick="closeWaterModal()">Cancelar</button>
+      <button class="modal-btn modal-confirm" onclick="confirmWater()">&#10003; Confirmar rega</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+// ── Embedded GeoJSON ──────────────────────────────────────────────────────────
+const ARROIOS_DATA  = INJECT_ARROIOS;
+const ARVOREDO_DATA = INJECT_ARVOREDO;
+
+// ── Color scale (6 levels + never) ───────────────────────────────────────────
+const SCALE = [
+  { max: 4,        fill: '#16a34a', stroke: '#14532d', label: 'Estável',     days: '0–4 dias'   },
+  { max: 7,        fill: '#4ade80', stroke: '#16a34a', label: 'Vigilância',  days: '5–7 dias'   },
+  { max: 10,       fill: '#eab308', stroke: '#a16207', label: 'Programar',   days: '8–10 dias'  },
+  { max: 14,       fill: '#f97316', stroke: '#c2410c', label: 'Prioritário', days: '11–14 dias' },
+  { max: 21,       fill: '#ef4444', stroke: '#b91c1c', label: 'Urgente',     days: '15–21 dias' },
+  { max: Infinity, fill: '#881337', stroke: '#4c0519', label: 'Crítico',     days: '>21 dias'   },
+];
+const COLOR_NEVER = { fill: '#94a3b8', stroke: '#475569', label: 'Nunca regada', days: '—' };
+
+function scaleFor(id) {
+  const h = treeHistory[id];
+  if (!h || h.length === 0) return COLOR_NEVER;
+  const d = Math.round((Date.now() - new Date(h[0]).getTime()) / 86400000);
+  return SCALE.find(s => d <= s.max) || SCALE[SCALE.length - 1];
+}
+
+// ── Storage ───────────────────────────────────────────────────────────────────
+const HIST_KEY = 'rega_historico_v1';
+function loadHistory() { try { const s=localStorage.getItem(HIST_KEY); return s?JSON.parse(s):{}; } catch { return {}; } }
+function saveHistory()  { try { localStorage.setItem(HIST_KEY, JSON.stringify(treeHistory)); } catch {} }
+
+// ── State ─────────────────────────────────────────────────────────────────────
+let treeMarkers  = {};
+let treeFeatures = {};
+let treeHistory  = loadHistory();
+let selectedId   = null;
+let waterMode    = 'single';
+let waterEdit    = 'now';
+let areaSelected = new Set();
+let drawMode=false, drawPts=[], drawLayer=null, drawDots=[];
+let searchTimer  = null;
+let searchData   = [];   // [{display, lat, lon}]
+
+// ── Map ───────────────────────────────────────────────────────────────────────
+const map = L.map('map', { zoomControl: false }).setView([38.730, -9.134], 15);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+  attribution: '\u00a9 OpenStreetMap \u00a9 CartoDB', maxZoom: 19, subdomains: 'abcd',
+}).addTo(map);
+L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function treeId(f) { return String(f.properties.GlobalID || f.properties.COD_SIG || f.properties.COD_SIG_NEW); }
+function lastLabel(id) {
+  const h=treeHistory[id]; if(!h||h.length===0) return 'Nunca regada';
+  const d=Math.round((Date.now()-new Date(h[0]).getTime())/86400000);
+  if(d===0) return 'Regada hoje'; if(d===1) return 'Regada ontem';
+  if(d<7)   return `Regada h\u00e1 ${d} dias`;
+  if(d<30)  return `Regada h\u00e1 ${Math.round(d/7)} semana(s)`;
+  return `Regada h\u00e1 ${Math.round(d/30)} m\u00eas(es)`;
+}
+function updateMarker(id) {
+  const sc=scaleFor(id);
+  if(treeMarkers[id]) treeMarkers[id].setStyle({fillColor:sc.fill,color:sc.stroke});
+}
+function updateTodayChip() {
+  const today=new Date().toDateString();
+  const n=Object.values(treeHistory).filter(h=>h.length&&new Date(h[0]).toDateString()===today).length;
+  document.getElementById('chip-today').textContent=`${n} hoje`;
+}
+function pad(n){return String(n).padStart(2,'0');}
+function dtValue(date) {
+  const d=date||new Date();
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+// ── Render boundary ───────────────────────────────────────────────────────────
+function renderBoundary() {
+  if (!ARROIOS_DATA?.features?.length) return;
+  L.geoJSON(ARROIOS_DATA, { style: { color:'#38bdf8', weight:2, opacity:.4, fillOpacity:.02, dashArray:'6 5', interactive:false } }).addTo(map);
+}
+
+// ── Render trees ──────────────────────────────────────────────────────────────
+function renderTrees() {
+  (ARVOREDO_DATA.features||[]).forEach(f => {
+    if (!f.geometry?.coordinates) return;
+    const raw=f.geometry.coordinates, [lon,lat]=Array.isArray(raw[0])?raw[0]:raw;
+    if (isNaN(lat)||isNaN(lon)) return;
+    const id=treeId(f);
+    treeFeatures[id]=f;
+    const sc=scaleFor(id);
+    const m=L.circleMarker([lat,lon],{ radius:5, fillColor:sc.fill, color:sc.stroke, weight:1.5, fillOpacity:.92 });
+    const name=f.properties.NOME_VULGA||f.properties.ESPECIE_VA||'Árvore';
+    m.bindTooltip(`<b>${name}</b><br><span style="color:${sc.fill}">${scaleFor(id).label}</span>`,
+      { className:'dark-tip', direction:'top', offset:[0,-5] });
+    m.on('click', e => { L.DomEvent.stopPropagation(e); if(!drawMode) openPanel(id); });
+    m.addTo(map);
+    treeMarkers[id]=m;
+  });
+  document.getElementById('chip-trees').textContent=`${Object.keys(treeMarkers).length} árvores`;
+  updateTodayChip();
+}
+
+// ── Panel ─────────────────────────────────────────────────────────────────────
+const panel=document.getElementById('panel');
+function openPanel(id) {
+  selectedId=id;
+  const f=treeFeatures[id], p=f.properties;
+  const sc=scaleFor(id), label=lastLabel(id);
+  document.getElementById('panel-tree-name').textContent=p.NOME_VULGA||p.ESPECIE_VA||'Árvore';
+  document.getElementById('panel-tree-sci').textContent =p.ESPECIE_VA||'';
+  document.getElementById('panel-tree-addr').textContent=p.MORADA?`\ud83d\udccd ${p.MORADA}`:'';
+  const badge=document.getElementById('panel-last-badge');
+  badge.textContent=label;
+  badge.style.cssText=`background:${sc.fill}22;color:${sc.fill};border:1px solid ${sc.fill}44`;
+  renderHistory(id);
+  panel.classList.add('open');
+}
+function renderHistory(id) {
+  const hist=treeHistory[id]||[];
+  const rows=hist.slice(0,25).map((iso,i)=>{
+    const d=new Date(iso);
+    const ds=d.toLocaleDateString('pt-PT',{weekday:'short',day:'numeric',month:'long',year:'numeric'});
+    const ts=d.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'});
+    return `<div class="hist-item">
+      <div class="hist-dot"></div>
+      <div class="hist-date">${ds}</div>
+      <div class="hist-time">${ts}</div>
+      <button class="hist-del" onclick="deleteWatering('${id}',${i})" title="Remover">&#10005;</button>
+    </div>`;
+  }).join('');
+  document.getElementById('panel-body').innerHTML=`
+    <div class="section-title">&#128167; Hist&#243;rico (${hist.length} rega${hist.length!==1?'s':''})</div>
+    <div class="hist-list">
+      ${hist.length===0?`<div class="hist-empty">Nenhuma rega registada.</div>`:rows+(hist.length>25?`<div style="color:#94a3b8;font-size:11px;padding:4px 0">+${hist.length-25} registos anteriores</div>`:'')}
+    </div>`;
+}
+function deleteWatering(id,i) {
+  if(!treeHistory[id]) return;
+  treeHistory[id].splice(i,1);
+  saveHistory(); updateMarker(id); updateTodayChip();
+  if(selectedId===id) openPanel(id);
+}
+function closePanel(){ panel.classList.remove('open'); selectedId=null; }
+
+// ── Draw mode ─────────────────────────────────────────────────────────────────
+function toggleDraw(){ if(drawMode) cancelDraw(); else startDraw(); }
+function startDraw(){
+  drawMode=true; drawPts=[]; clearDrawing(); closePanel();
+  map.getContainer().style.cursor='crosshair';
+  document.getElementById('draw-hint').style.display='flex';
+  document.getElementById('btn-select').classList.add('active');
+}
+function cancelDraw(){
+  drawMode=false; clearDrawing(); clearAreaSelection();
+  map.getContainer().style.cursor='';
+  document.getElementById('draw-hint').style.display='none';
+  document.getElementById('btn-select').classList.remove('active');
+}
+function clearDrawing(){
+  if(drawLayer){map.removeLayer(drawLayer);drawLayer=null;}
+  drawDots.forEach(d=>map.removeLayer(d)); drawDots=[];
+}
+function updateDrawLayer(){
+  if(drawLayer) map.removeLayer(drawLayer);
+  if(drawPts.length<2) return;
+  drawLayer=L.polygon(drawPts,{color:'#6366f1',fillColor:'#818cf8',fillOpacity:.08,dashArray:'6 4',weight:2,interactive:false}).addTo(map);
+}
+function pointInPolygon(lat,lng,poly){
+  let inside=false;
+  for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+    const[yi,xi]=poly[i],[yj,xj]=poly[j];
+    if(((yi>lat)!==(yj>lat))&&lng<(xj-xi)*(lat-yi)/(yj-yi)+xi) inside=!inside;
+  }
+  return inside;
+}
+function clearAreaSelection(){
+  areaSelected.forEach(id=>{
+    const sc=scaleFor(id);
+    if(treeMarkers[id]) treeMarkers[id].setStyle({fillColor:sc.fill,color:sc.stroke,radius:5,weight:1.5,fillOpacity:.92});
+  });
+  areaSelected.clear();
+}
+function finishDraw(){
+  if(drawPts.length<3){cancelDraw();return;}
+  drawMode=false; map.getContainer().style.cursor='';
+  document.getElementById('draw-hint').style.display='none';
+  document.getElementById('btn-select').classList.remove('active');
+  clearAreaSelection();
+  Object.entries(treeMarkers).forEach(([id,m])=>{
+    const ll=m.getLatLng();
+    if(pointInPolygon(ll.lat,ll.lng,drawPts)){
+      areaSelected.add(id);
+      m.setStyle({fillColor:'#6366f1',color:'#4f46e5',radius:7,weight:2,fillOpacity:1});
+    }
+  });
+  if(areaSelected.size===0){showToast('Nenhuma árvore nessa área');clearDrawing();return;}
+  openWaterModal('area','now');
+}
+map.on('click',function(e){
+  if(!drawMode) return;
+  drawPts.push([e.latlng.lat,e.latlng.lng]);
+  drawDots.push(L.circleMarker(e.latlng,{radius:4,color:'#4f46e5',fillColor:'#6366f1',fillOpacity:1,weight:2,interactive:false}).addTo(map));
+  updateDrawLayer();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape') { if(drawMode) cancelDraw(); else if(selectedId) closePanel(); }});
+
+// ── Water modal ───────────────────────────────────────────────────────────────
+function openWaterModal(mode,editMode){
+  waterMode=mode; waterEdit=editMode||'now';
+  const isEdit=waterEdit==='edit';
+  const n=mode==='area'?areaSelected.size:1;
+  const f=mode==='single'&&selectedId?treeFeatures[selectedId]:null;
+  const name=f?(f.properties.NOME_VULGA||f.properties.ESPECIE_VA||'Árvore'):null;
+  const hist=selectedId?treeHistory[selectedId]||[]:[];
+  const defDt=(isEdit&&hist.length>0)?dtValue(new Date(hist[0])):dtValue();
+  document.getElementById('modal-title').textContent=isEdit?'✏️ Editar Rega':'💧 Registar Rega';
+  document.getElementById('modal-sub').textContent=name||`${n} árvore${n!==1?'s':''} selecionada${n!==1?'s':''}`;
+  document.getElementById('water-dt').value=defDt;
+  // Show remove button only for area mode
+  document.getElementById('modal-remove-row').classList.toggle('show', mode==='area');
+  document.getElementById('water-modal').classList.add('show');
+}
+function closeWaterModal(){
+  document.getElementById('water-modal').classList.remove('show');
+  if(waterMode==='area'){clearAreaSelection();clearDrawing();}
+}
+function confirmWater(){
+  const val=document.getElementById('water-dt').value;
+  const iso=val?new Date(val).toISOString():new Date().toISOString();
+  document.getElementById('water-modal').classList.remove('show');
+  if(waterMode==='single'&&selectedId){
+    addWatering(selectedId,iso,waterEdit==='edit');
+    updateMarker(selectedId);
+    openPanel(selectedId);
+    showToast('💧 Rega registada!');
+  } else {
+    const ids=[...areaSelected];
+    ids.forEach(id=>addWatering(id,iso,false));
+    ids.forEach(id=>updateMarker(id));
+    saveHistory(); updateTodayChip();
+    clearDrawing(); areaSelected.clear();
+    showToast(`💧 ${ids.length} árvore${ids.length!==1?'s':''} regada${ids.length!==1?'s':''}!`);
+  }
+}
+function confirmRemoveWaterings(){
+  document.getElementById('water-modal').classList.remove('show');
+  const ids=[...areaSelected];
+  let removed=0;
+  ids.forEach(id=>{
+    if(treeHistory[id]&&treeHistory[id].length>0){ treeHistory[id].shift(); removed++; }
+    updateMarker(id);
+  });
+  saveHistory(); updateTodayChip();
+  clearDrawing(); areaSelected.clear();
+  showToast(`✕ Última rega removida de ${removed} árvore${removed!==1?'s':''}`);
+}
+function addWatering(id,iso,replaceLatest){
+  if(!treeHistory[id]) treeHistory[id]=[];
+  if(replaceLatest&&treeHistory[id].length>0) treeHistory[id][0]=iso;
+  else treeHistory[id].unshift(iso);
+  saveHistory(); updateTodayChip();
+}
+
+// ── Search bar ────────────────────────────────────────────────────────────────
+let searchFlyMarker = null;
+function onSearch(val){
+  clearTimeout(searchTimer);
+  const box=document.getElementById('search-results');
+  if(val.trim().length<3){ box.style.display='none'; return; }
+  searchTimer=setTimeout(()=>doSearch(val),400);
+}
+async function doSearch(val){
+  try{
+    const url=`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(val+' Arroios Lisboa')}&format=json&limit=6&countrycodes=pt&viewbox=-9.155,38.748,-9.115,38.712&bounded=1&accept-language=pt`;
+    const res=await fetch(url,{headers:{'Accept-Language':'pt'}});
+    const data=await res.json();
+    searchData=data;
+    renderSearchResults(data);
+  }catch(e){ console.warn('Search error',e); }
+}
+function renderSearchResults(data){
+  const box=document.getElementById('search-results');
+  if(!data||data.length===0){
+    box.innerHTML=`<div class="sr-empty">Nenhum resultado encontrado</div>`;
+    box.style.display='block'; return;
+  }
+  box.innerHTML=data.map((r,i)=>{
+    const parts=r.display_name.split(',');
+    const name=parts[0].trim();
+    const sub=parts.slice(1,3).join(',').trim();
+    return `<div class="sr-item" onmousedown="selectResult(${i})"><div class="sr-name">${name}</div><div class="sr-sub">${sub}</div></div>`;
+  }).join('');
+  box.style.display='block';
+}
+function selectResult(i){
+  const r=searchData[i];
+  if(!r) return;
+  const lat=parseFloat(r.lat), lon=parseFloat(r.lon);
+  if(searchFlyMarker) map.removeLayer(searchFlyMarker);
+  searchFlyMarker=L.circleMarker([lat,lon],{radius:8,color:'#6366f1',fillColor:'#818cf8',fillOpacity:.8,weight:2}).addTo(map);
+  setTimeout(()=>{ if(searchFlyMarker){map.removeLayer(searchFlyMarker);searchFlyMarker=null;} },4000);
+  map.flyTo([lat,lon],17,{duration:1.2});
+  document.getElementById('search-results').style.display='none';
+  document.getElementById('search-input').value=r.display_name.split(',')[0];
+}
+function showResults(){ if(searchData.length>0) document.getElementById('search-results').style.display='block'; }
+function hideResults(){ setTimeout(()=>document.getElementById('search-results').style.display='none',200); }
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+let toastTimer2;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer2);
+  toastTimer2=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+map.on('click',()=>{ if(!drawMode) closePanel(); });
+renderBoundary();
+renderTrees();
+const loader=document.getElementById('loading');
+loader.classList.add('hidden');
+setTimeout(()=>loader.style.display='none',450);
+</script>
+</body>
+</html>

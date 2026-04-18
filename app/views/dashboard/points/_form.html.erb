@@ -1,0 +1,357 @@
+<%
+  # Extract coordinate values to reduce duplication
+  current_latitude = @point.latitude
+  current_longitude = @point.longitude
+  has_coordinates = @point.has_coordinates?
+  coordinates_display = has_coordinates ? @point.coordinates_display : "Não definidas"
+  current_geometry_type = @point.geometry_type || "point"
+
+  data_attributes = {
+  controller: "form-validation geolocation maplibre map-form address-search theme-selector geometry-draw",
+  form_validation_real_time_value: true,
+  form_validation_show_valid_value: false,
+  geolocation_auto_value: false,
+  maplibre_center_value: [-9.133, 38.724],
+  maplibre_zoom_value: 13,
+  geometry_draw_initial_geometry_type_value: current_geometry_type
+  }
+  data_attributes[:maplibre_map_tiler_key_value] = ENV['MAPTILER_API_KEY'] if ENV['MAPTILER_API_KEY'].present?
+  data_attributes[:address_search_api_key_value] = ENV['MAPTILER_API_KEY'] if ENV['MAPTILER_API_KEY'].present?
+  data_attributes[:map_form_initial_lat_value] = current_latitude if current_latitude
+  data_attributes[:map_form_initial_lng_value] = current_longitude if current_longitude
+  if @point.geometry_coordinates.present?
+    data_attributes[:geometry_draw_initial_coordinates_value] = @point.geometry_coordinates.to_json
+  end
+%>
+
+<%= form_with model: [:dashboard, @point], local: true, multipart: true, class: "space-y-6",
+    data: data_attributes do |form| %>
+  <div class="p-6 space-y-6">
+    <!-- Error Messages -->
+    <% if @point.errors.any? %>
+      <div class="rounded-md bg-red-50 p-4">
+        <div class="flex">
+          <div class="flex-shrink-0">
+            <svg
+              class="h-5 w-5 text-red-400"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
+              <path
+                fill-rule="evenodd"
+                d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                clip-rule="evenodd"
+              />
+            </svg>
+          </div>
+
+          <div class="ml-3">
+            <h3 class="text-sm font-medium text-red-800">
+              <%= pluralize(@point.errors.count, "erro", "erros") %> impediu
+              que o ponto fosse
+              <%= @point.persisted? ? "atualizado" : "salvo" %>:
+            </h3>
+
+            <div class="mt-2 text-sm text-red-700">
+              <ul class="list-disc list-inside space-y-1">
+                <% @point.errors.full_messages.each do |message| %>
+                  <li><%= message %></li>
+                <% end %>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+
+    <!-- Title Field -->
+    <div>
+      <%= form.label :title, "Título", class: "block text-sm font-medium text-gray-700 mb-2" %>
+
+      <%= form.text_field :title,
+          placeholder: "Digite o título do ponto",
+          required: true,
+          data: { form_validation_target: "field", name: "Título" },
+          class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm #{'border-red-300 focus:border-red-500 focus:ring-red-500' if @point.errors[:title].any?}" %>
+
+      <% if @point.errors[:title].any? %>
+        <p class="mt-2 text-sm text-red-600">
+          <%= @point.errors[:title].first %>
+        </p>
+      <% end %>
+    </div>
+
+    <!-- Description Field -->
+    <div>
+      <%= form.label :description, "Descrição", class: "block text-sm font-medium text-gray-700 mb-2" %>
+
+      <%= form.text_area :description,
+          rows: 4,
+          placeholder: "Descreva o ponto em detalhes",
+          required: true,
+          maxlength: 2000,
+          data: { form_validation_target: "field", name: "Descrição" },
+          class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm #{'border-red-300 focus:border-red-500 focus:ring-red-500' if @point.errors[:description].any?}" %>
+
+      <% if @point.errors[:description].any? %>
+        <p class="mt-2 text-sm text-red-600">
+          <%= @point.errors[:description].first %>
+        </p>
+      <% end %>
+    </div>
+
+    <!-- Theme and Portfolio Row -->
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+      <!-- Portfolio Field -->
+      <div>
+        <%= form.label :portfolio_id, "Pelouro", class: "block text-sm font-medium text-gray-700 mb-2" %>
+
+        <%= form.collection_select :portfolio_id, @portfolios, :id, :name,
+              { prompt: "Selecione um pelouro" },
+              point_portfolio_select_options.merge(
+                data: {
+                  theme_selector_target: "portfolioSelect",
+                  action: "change->theme-selector#portfolioChanged"
+                }
+              ) %>
+
+        <% if @point.errors[:portfolio_id].any? %>
+          <p class="mt-2 text-sm text-red-600">
+            <%= @point.errors[:portfolio_id].first %>
+          </p>
+        <% end %>
+      </div>
+
+      <!-- Theme Field -->
+      <div>
+        <%= form.label :theme_id, "Tema", class: "block text-sm font-medium text-gray-700 mb-2" %>
+
+        <select
+          name="point[theme_id]"
+          id="point_theme_id"
+          class="<%= point_theme_select_options[:class] %>"
+          data-theme-selector-target="themeSelect"
+          required
+        >
+          <option value="">Selecione um tema</option>
+
+          <% @themes.each do |theme| %>
+            <option
+              value="<%= theme.id %>"
+              data-portfolio-id="<%= theme.portfolio_id %>"
+              <%= 'selected' if @point.theme_id == theme.id %>
+            >
+              <%= theme.name %>
+            </option>
+          <% end %>
+        </select>
+
+        <% if @point.errors[:theme_id].any? %>
+          <p class="mt-2 text-sm text-red-600">
+            <%= @point.errors[:theme_id].first %>
+          </p>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Intervention Type Field -->
+    <div>
+      <%= form.label :intervention_type, "Tipo de intervenção", class: "block text-sm font-medium text-gray-700 mb-2" %>
+      <%= form.select :intervention_type,
+          [
+            [t("points.intervention_type.operational"), "operational"],
+            [t("points.intervention_type.planning"), "planning"]
+          ],
+          {},
+          class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm #{'border-red-300 focus:border-red-500 focus:ring-red-500' if @point.errors[:intervention_type].any?}" %>
+
+      <% if @point.errors[:intervention_type].any? %>
+        <p class="mt-2 text-sm text-red-600">
+          <%= @point.errors[:intervention_type].first %>
+        </p>
+      <% end %>
+    </div>
+
+    <!-- Location Section -->
+    <div class="border-t border-gray-200 pt-6">
+      <h3 class="text-lg font-medium text-gray-900 mb-4">Localização</h3>
+
+      <!-- Hidden fields always submitted -->
+      <div class="hidden">
+        <%= form.number_field :latitude,
+            step: "any", min: -90, max: 90,
+            value: current_latitude,
+            data: {
+              geolocation_target: "latitude",
+              map_form_target: "latitude",
+              geometry_draw_target: "latitude"
+            } %>
+
+        <%= form.number_field :longitude,
+            step: "any", min: -180, max: 180,
+            value: current_longitude,
+            data: {
+              geolocation_target: "longitude",
+              map_form_target: "longitude",
+              geometry_draw_target: "longitude"
+            } %>
+
+        <%= form.text_field :address, value: @point.address,
+            data: { map_form_target: "address" } %>
+
+        <%= form.hidden_field :geometry_type, value: current_geometry_type,
+            data: { geometry_draw_target: "geometryType" } %>
+
+        <%= form.hidden_field :geometry_coordinates,
+            value: @point.geometry_coordinates&.to_json,
+            data: { geometry_draw_target: "geometryCoordinates" } %>
+      </div>
+
+      <!-- Geometry type toggle -->
+      <div class="flex rounded-md shadow-sm mb-6" role="group">
+        <% [["Marcador", "point"], ["Linha", "line"], ["Polígono", "polygon"]].each_with_index do |(label, value), i| %>
+          <label class="flex-1 cursor-pointer">
+            <input
+              type="radio"
+              name="geometry_type_toggle"
+              value="<%= value %>"
+              class="sr-only"
+              <%= "checked" if current_geometry_type == value %>
+              data-action="change->geometry-draw#switchMode"
+            >
+            <span class="
+              flex items-center justify-center px-4 py-2 text-sm font-medium border
+              <%= i == 0 ? "rounded-l-md" : "" %>
+              <%= i == 2 ? "rounded-r-md" : "border-r-0" %>
+              <%= current_geometry_type == value ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50" %>
+            ">
+              <%= label %>
+            </span>
+          </label>
+        <% end %>
+      </div>
+
+      <!-- Status display (pin mode) -->
+      <div data-map-form-target="status" class="mb-4"></div>
+
+      <!-- Pin-mode controls: geolocation button + address search -->
+      <div data-geometry-draw-target="pinControls" class="<%= "hidden" unless current_geometry_type == "point" %> space-y-4 mb-4">
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            data-geolocation-target="button"
+            data-action="click->geolocation#requestLocation"
+            class="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+          >
+            <svg class="h-4 w-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+            </svg>
+            Obter Localização
+            <span data-geolocation-target="status"></span>
+          </button>
+        </div>
+
+        <div class="relative">
+          <input
+            type="text"
+            placeholder="Digite um endereço, rua ou local..."
+            autocomplete="off"
+            class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+            data-address-search-target="input"
+            data-action="input->address-search#search"
+          >
+          <div
+            data-address-search-target="suggestions"
+            class="absolute z-50 mt-1 w-full bg-white border border-gray-300 rounded-md shadow-lg hidden max-h-60 overflow-auto transform origin-top transition-all duration-150 ease-out"
+          ></div>
+        </div>
+      </div>
+
+      <!-- Draw-mode instructions -->
+      <div data-geometry-draw-target="drawInstructions" class="<%= "hidden" if current_geometry_type == "point" %> mb-4 flex items-center justify-between gap-3">
+        <p class="text-sm text-indigo-700 bg-indigo-50 rounded-md px-3 py-2 flex-1">
+          <% if current_geometry_type == "polygon" %>
+            <strong>Polígono:</strong> Clique no mapa para adicionar vértices. Clique no primeiro ponto para fechar a forma.
+          <% else %>
+            <strong>Linha:</strong> Clique no mapa para adicionar pontos. Faça duplo clique para terminar a linha.
+          <% end %>
+        </p>
+        <button type="button"
+          data-action="click->geometry-draw#clearDraw"
+          class="inline-flex items-center gap-1 px-3 py-2 text-sm font-medium text-red-600 bg-white border border-red-300 rounded-md hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-500 whitespace-nowrap">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+          </svg>
+          Limpar
+        </button>
+      </div>
+
+      <!-- Interactive Map (shared by all modes) -->
+      <div
+        data-maplibre-target="map"
+        class="w-full h-80 rounded-md border border-gray-300 bg-white"
+        style="min-height: 320px;"
+      ></div>
+
+      <!-- Display validation errors for coordinates/geometry -->
+      <% if @point.errors[:latitude].any? || @point.errors[:longitude].any? || @point.errors[:geometry_coordinates].any? %>
+        <div class="rounded-md bg-red-50 p-3 mt-3">
+          <div class="text-sm text-red-700">
+            <% (@point.errors[:latitude] + @point.errors[:longitude] + @point.errors[:geometry_coordinates]).uniq.each do |msg| %>
+              <p><%= msg %></p>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <!-- Photos Section with Context -->
+    <%= render "photo_context_form", form: form %>
+
+    <!-- Admin Only: Resolved Status -->
+    <% if current_user&.admin? %>
+      <div class="border-t border-gray-200 pt-6">
+        <h3 class="text-lg font-medium text-gray-900 mb-4">Estado (Admin)</h3>
+
+        <div class="space-y-4">
+          <!-- Current Status Display -->
+          <% if @point.persisted? %>
+            <div class="flex items-center space-x-3">
+              <span class="text-sm font-medium text-gray-700">Estado atual:</span>
+              <% if @point.resolved? %>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                  ✅ Resolvido - <%= @point.resolved_at.strftime("%d/%m/%Y às %H:%M") %>
+                </span>
+              <% else %>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                  ❌ Por resolver
+                </span>
+              <% end %>
+            </div>
+          <% end %>
+
+          <!-- Resolved Status Field -->
+          <div class="flex items-center space-x-3">
+            <%= form.check_box :resolved,
+                { checked: @point.resolved? },
+                { class: "h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded" } %>
+
+            <%= form.label :resolved, "Marcar como resolvido",
+                class: "text-sm font-medium text-gray-700" %>
+          </div>
+
+          <p class="text-xs text-gray-500">
+            <strong>Nota:</strong> Marcar esta opção irá definir a data de resolução para agora.
+            Desmarcar irá remover a data de resolução.
+          </p>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Form Actions -->
+  <div class="<%= point_form_actions_classes %>">
+    <%= render "form_actions", form: form %>
+  </div>
+<% end %>

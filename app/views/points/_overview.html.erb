@@ -1,0 +1,347 @@
+<%= turbo_frame_tag "point-details" do %>
+  <div class="h-full flex flex-col" data-controller="photo-modal">
+    <!-- Hero Image Section -->
+    <% if @point.main_photo_attached? %>
+      <% main_photo_context = @point.get_photo_context(@point.photos_sorted.first) %>
+      <div class="relative overflow-hidden">
+        <% if main_photo_context == "after" %>
+          <div
+            class="
+              absolute top-0 left-0 z-10
+              bg-green-600 text-white text-xs font-bold
+              py-1 px-8 transform -rotate-45 -translate-x-6 translate-y-3
+              shadow-md
+            "
+          >
+            Depois
+          </div>
+        <% end %>
+
+        <% if @point.photo_count > 1 %>
+          <%# Multiple photos - make clickable to open carousel %>
+          <div
+            class="cursor-pointer"
+            data-photo-modal-target="trigger"
+            data-action="click->photo-modal#open"
+            data-photo-modal-src-param="<%= rails_blob_path(@point.main_photo) %>"
+            data-photo-modal-caption-param="<%= @point.title %> - Foto 1"
+            data-photo-modal-index-param="0"
+            data-photo-modal-context-param="<%= main_photo_context %>"
+            data-src="<%= rails_blob_path(@point.main_photo) %>"
+            data-caption="<%= @point.title %> - Foto 1"
+            data-index="0"
+            data-context="<%= main_photo_context %>"
+          >
+            <%= image_tag @point.main_photo.variant(resize_to_limit: [800, 500]),
+                        alt: @point.title,
+                        class: "w-full h-48 object-cover" %>
+          </div>
+
+          <%# Hidden triggers for other photos (needed for navigation) %>
+          <% @point.photos_sorted.each_with_index do |photo, index| %>
+            <% next if index == 0 %>
+            <div
+              class="hidden"
+              data-photo-modal-target="trigger"
+              data-src="<%= rails_blob_path(photo) %>"
+              data-caption="<%= @point.title %> - Foto <%= index + 1 %>"
+              data-index="<%= index %>"
+              data-context="<%= @point.get_photo_context(photo) %>"
+            ></div>
+          <% end %>
+
+          <button
+            type="button"
+            class="
+              absolute bottom-3 right-3 bg-black/70 text-white px-2 py-1
+              rounded-full text-xs font-medium cursor-pointer
+              hover:bg-black/90 transition-colors
+            "
+            data-action="click->photo-modal#open"
+            data-photo-modal-src-param="<%= rails_blob_path(@point.main_photo) %>"
+            data-photo-modal-caption-param="<%= @point.title %> - Foto 1"
+            data-photo-modal-index-param="0"
+            data-photo-modal-context-param="<%= @point.get_photo_context(@point.photos.first) %>"
+          >
+            <%= @point.photo_count %> 📷
+          </button>
+        <% else %>
+          <%# Single photo - still clickable for full view %>
+          <div
+            class="cursor-pointer"
+            data-photo-modal-target="trigger"
+            data-action="click->photo-modal#open"
+            data-photo-modal-src-param="<%= rails_blob_path(@point.main_photo) %>"
+            data-photo-modal-caption-param="<%= @point.title %>"
+            data-photo-modal-index-param="0"
+            data-photo-modal-context-param="<%= @point.get_photo_context(@point.photos_sorted.first) %>"
+            data-src="<%= rails_blob_path(@point.main_photo) %>"
+            data-caption="<%= @point.title %>"
+            data-index="0"
+            data-context="<%= @point.get_photo_context(@point.photos_sorted.first) %>"
+          >
+            <%= image_tag @point.main_photo.variant(resize_to_limit: [800, 500]),
+                        alt: @point.title,
+                        class: "w-full h-48 object-cover" %>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="w-full h-48 bg-gray-100 flex items-center justify-center">
+        <span class="text-gray-400 text-sm">Nenhuma imagem disponível</span>
+      </div>
+    <% end %>
+
+    <!-- Content Section -->
+    <div class="flex-1 p-6">
+      <!-- Title -->
+      <h3 class="font-bold text-xl text-gray-900 mb-3 leading-tight">
+        <%= @point.title %>
+      </h3>
+
+      <% if user_signed_in? %>
+        <%= link_to edit_dashboard_point_path(@point),
+              class: "inline-flex items-center gap-1.5 text-sm text-indigo-600 hover:text-indigo-800 font-medium mb-4",
+              data: { turbo_frame: "_top" } do %>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+          </svg>
+          Editar ponto
+        <% end %>
+      <% end %>
+
+      <!-- Description -->
+      <div class="prose prose-sm text-gray-600 mb-6">
+        <p class="leading-relaxed"><%= @point.description %></p>
+      </div>
+
+      <!-- Metadata Sections -->
+      <div class="space-y-4">
+        <!-- Status -->
+        <div>
+          <h4 class="font-medium text-sm text-gray-500 uppercase tracking-wide mb-2">
+            Estado
+          </h4>
+
+          <% if @point.resolved? %>
+            <span
+              class="
+                inline-flex items-center px-3 py-2 text-sm font-medium
+                rounded-lg bg-green-100 text-green-800
+              "
+            >
+              <span class="w-2 h-2 rounded-full bg-green-400 mr-2"></span>
+              Resolvido
+              <span class="ml-2 text-xs text-green-600"><%= @point.resolved_at.strftime("%d/%m/%Y") %></span>
+            </span>
+          <% else %>
+            <span
+              class="
+                inline-flex items-center px-3 py-2 text-sm font-medium
+                rounded-lg bg-yellow-100 text-yellow-800
+              "
+            >
+              <span class="w-2 h-2 rounded-full bg-yellow-400 mr-2"></span>
+              Por resolver
+            </span>
+          <% end %>
+        </div>
+
+        <!-- Pelouro -->
+        <div>
+          <h4 class="font-medium text-sm text-gray-500 uppercase tracking-wide mb-2">
+            Pelouro
+          </h4>
+
+          <span
+            class="
+              inline-flex items-center px-3 py-2 text-sm font-medium
+              rounded-lg text-white shadow-sm
+            "
+            style="background-color: <%= @point.portfolio&.color || '#6B7280' %>"
+          >
+            <span class="w-2 h-2 rounded-full bg-white/40 mr-2"></span>
+            <%= @point.portfolio&.name || "Pelouro Desconhecido" %>
+          </span>
+        </div>
+
+        <!-- Tema -->
+        <div>
+          <h4 class="font-medium text-sm text-gray-500 uppercase tracking-wide mb-2">
+            Tema
+          </h4>
+
+          <span
+            class="
+              inline-flex items-center px-3 py-2 text-sm font-medium
+              rounded-lg text-white shadow-sm
+            "
+            style="background-color: <%= @point.theme&.color || '#6B7280' %>"
+          >
+            <span class="w-2 h-2 rounded-full bg-white/40 mr-2"></span>
+            <%= @point.theme&.name || "Tema Desconhecido" %>
+          </span>
+        </div>
+
+        <!-- Tipo de intervenção -->
+        <div>
+          <h4 class="font-medium text-sm text-gray-500 uppercase tracking-wide mb-2">
+            Tipo de intervenção
+          </h4>
+
+          <span
+            class="
+              inline-flex items-center px-3 py-2 text-sm font-medium
+              rounded-lg bg-indigo-100 text-indigo-800 shadow-sm
+            "
+          >
+            <span class="w-2 h-2 rounded-full bg-indigo-400 mr-2"></span>
+            <%= t("points.intervention_type.#{@point.intervention_type}") %>
+          </span>
+        </div>
+
+        <!-- Location Info -->
+        <div>
+          <h4 class="font-medium text-sm text-gray-500 uppercase tracking-wide mb-2">
+            Localização
+          </h4>
+
+          <% if @point.address.present? %>
+            <p class="text-sm text-gray-600 mb-2"><%= @point.address %></p>
+          <% end %>
+          <p class="text-sm text-gray-600"><%= @point.coordinates_display %></p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Photo Modal -->
+    <% if @point.main_photo_attached? %>
+      <div
+        data-photo-modal-target="modal"
+        class="
+          fixed inset-0 z-50 hidden bg-black bg-opacity-90 flex
+          items-center justify-center p-4
+        "
+        data-action="click->photo-modal#clickOutside"
+      >
+        <div class="relative max-w-4xl max-h-[85vh]">
+          <!-- Context Ribbon -->
+          <div
+            data-photo-modal-target="ribbon"
+            class="
+              hidden absolute top-0 left-0 z-10
+              bg-blue-600 text-white text-xs font-bold
+              py-1 px-8 transform -rotate-45 -translate-x-6 translate-y-3
+              shadow-md
+            "
+          >
+            Antes
+          </div>
+
+          <img
+            data-photo-modal-target="image"
+            src=""
+            alt=""
+            class="max-w-full max-h-[85vh] object-contain rounded-lg"
+          >
+
+          <!-- Close Button -->
+          <button
+            type="button"
+            data-action="click->photo-modal#close"
+            class="
+              absolute top-4 right-4 text-white bg-black
+              bg-opacity-50 hover:bg-opacity-75 rounded-full p-2
+              focus:outline-none
+            "
+          >
+            <svg
+              class="w-6 h-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 18L18 6M6 6l12 12"
+              ></path>
+            </svg>
+          </button>
+
+          <% if @point.photo_count > 1 %>
+            <!-- Navigation Buttons -->
+            <button
+              type="button"
+              data-action="click->photo-modal#previous"
+              class="
+                absolute left-4 top-1/2 transform -translate-y-1/2
+                text-white bg-black bg-opacity-50 hover:bg-opacity-75
+                rounded-full p-2 focus:outline-none
+              "
+            >
+              <svg
+                class="w-6 h-6"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M15 19l-7-7 7-7"
+                ></path>
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              data-action="click->photo-modal#next"
+              class="
+                absolute right-4 top-1/2 transform -translate-y-1/2
+                text-white bg-black bg-opacity-50 hover:bg-opacity-75
+                rounded-full p-2 focus:outline-none
+              "
+            >
+              <svg
+                class="w-6 h-6"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 5l7 7-7 7"
+                ></path>
+              </svg>
+            </button>
+          <% end %>
+
+          <!-- Caption and Counter -->
+          <div
+            class="
+              absolute bottom-4 left-4 right-4 text-white bg-black
+              bg-opacity-50 rounded px-4 py-2
+            "
+          >
+            <div class="flex items-center justify-between">
+              <div
+                data-photo-modal-target="caption"
+                class="flex-1 text-center"
+              ></div>
+              <% if @point.photo_count > 1 %>
+                <div class="photo-counter text-sm opacity-75 ml-4"></div>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+<% end %>

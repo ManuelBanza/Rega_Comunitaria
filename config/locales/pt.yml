@@ -1,0 +1,11 @@
+pt:
+  activerecord:
+    attributes:
+      point:
+        intervention_type:
+          operational: "Operacional"
+          planning: "Planeamento"
+  points:
+    intervention_type:
+      operational: "Operacional"
+      planning: "Planeamento"

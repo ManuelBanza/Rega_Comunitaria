@@ -1,0 +1,22 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+admin_user:
+  email: "admin@test.com"
+  encrypted_password: "$2a$12$K.nA8q8qUl5YWJe1nEqQ.uFgV4r7Lc1z2W0X9Y8Z7A6B5C4D3E2F1A"
+  admin: true
+  created_at: <%= 30.days.ago %>
+  updated_at: <%= 30.days.ago %>
+
+regular_user:
+  email: "user@test.com"
+  encrypted_password: "$2a$12$K.nA8q8qUl5YWJe1nEqQ.uFgV4r7Lc1z2W0X9Y8Z7A6B5C4D3E2F1B"
+  admin: false
+  created_at: <%= 25.days.ago %>
+  updated_at: <%= 25.days.ago %>
+
+another_regular_user:
+  email: "user2@test.com"
+  encrypted_password: "$2a$12$K.nA8q8qUl5YWJe1nEqQ.uFgV4r7Lc1z2W0X9Y8Z7A6B5C4D3E2F1C"
+  admin: false
+  created_at: <%= 20.days.ago %>
+  updated_at: <%= 20.days.ago %>

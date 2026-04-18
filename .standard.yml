@@ -1,0 +1,31 @@
+# Standard Ruby configuration for Rails project
+# See https://github.com/standardrb/standard for configuration options
+
+ruby_version: 3.3
+
+# Enable standard-rails plugin for Rails-specific rules
+plugins:
+  - standard-rails
+
+# Ignore certain files and directories
+ignore:
+  - "bin/*"
+  - "config/boot.rb"
+  - "config/environment.rb"
+  - "config/application.rb"
+  - "config/initializers/**/*"
+  - "db/schema.rb"
+  - "db/migrate/**/*"
+  - "vendor/**/*"
+  - "node_modules/**/*"
+  - "tmp/**/*"
+  - "log/**/*"
+  - "storage/**/*"
+  - "coverage/**/*"
+  - "public/assets/**/*"
+
+# Fix formatting issues automatically when running standard --fix
+fix: true
+
+# Parallel processing for faster linting
+parallel: true

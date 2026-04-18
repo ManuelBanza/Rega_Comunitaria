@@ -1,0 +1,144 @@
+<!-- Full Screen Map -->
+<div class="relative">
+  <!-- Loading Indicator -->
+  <div
+    id="map-loading"
+    class="absolute inset-0 bg-gray-100 flex items-center justify-center z-10"
+    style="height: calc(100vh - 72px);"
+  >
+    <div class="text-center">
+      <div
+        class="
+          animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600
+          mx-auto mb-4
+        "
+      ></div>
+
+      <p class="text-gray-600">Loading map and points...</p>
+    </div>
+  </div>
+
+  <!-- Map Container -->
+  <div
+    data-controller="maplibre points-map"
+    data-maplibre-center-value="[-9.133, 38.724]"
+    data-maplibre-zoom-value="13"
+    data-maplibre-map-tiler-key-value="<%= ENV['MAPTILER_API_KEY'] %>"
+    data-points-map-points-url-value="<%= points_path %>"
+    data-points-map-intervention-type-operational-label-value="<%= t("points.intervention_type.operational") %>"
+    data-points-map-intervention-type-planning-label-value="<%= t("points.intervention_type.planning") %>"
+    class="w-full transition-all duration-300 ease-in-out"
+    style="height: calc(100vh - 72px);"
+    data-points-map-target="mapContainer"
+  >
+    <div data-maplibre-target="map" class="w-full h-full"></div>
+
+    <!-- Legend Toggle Button -->
+    <button
+      data-action="click->points-map#toggleLegend"
+      class="
+        absolute top-4 left-4 bg-white/95 backdrop-blur-sm rounded-lg
+        shadow-lg p-3 z-10 transition-all duration-200 hover:bg-white
+      "
+      data-points-map-target="legendToggle"
+      title="Toggle Legend"
+    >
+      <svg
+        class="w-5 h-5 text-gray-600"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M4 6h16M4 12h16M4 18h16"
+        ></path>
+      </svg>
+    </button>
+
+    <!-- Legend/Filter Sidebar -->
+    <div
+      class="
+        absolute top-4 left-4 bg-white/95 backdrop-blur-sm rounded-lg
+        shadow-lg p-4 z-10 transition-all duration-300
+        transform -translate-x-full opacity-0 w-72
+      "
+      data-points-map-target="legend"
+    >
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <h3 class="font-semibold text-gray-900 text-sm">Filtros</h3>
+
+        <button
+          data-action="click->points-map#toggleLegend"
+          class="text-gray-400 hover:text-gray-600 transition-colors shrink-0"
+        >
+          <svg
+            class="w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M6 18L18 6M6 6l12 12"
+            ></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Dynamic content will be populated by JavaScript -->
+      <div data-points-map-target="legendContent" class="overflow-hidden">
+        <!-- Content will be loaded via AJAX -->
+      </div>
+    </div>
+
+    <!-- Right Side Panel for Point Details -->
+    <div
+      id="point-detail-panel"
+      class="
+        absolute top-0 right-0 h-full w-96 bg-white shadow-2xl z-20
+        transform translate-x-full transition-transform duration-300 ease-in-out
+        flex flex-col
+      "
+      data-points-map-target="detailPanel"
+    >
+      <!-- Close Button -->
+      <div class="absolute top-3 right-3 z-10">
+        <button
+          data-action="click->points-map#closeDetailPanel"
+          class="
+            text-gray-400 hover:text-gray-600 transition-colors
+            focus:outline-none focus:text-gray-600 bg-white rounded-full p-1 shadow-sm
+          "
+        >
+          <svg
+            class="h-5 w-5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M6 18L18 6M6 6l12 12"
+            />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Panel Content with Turbo Frame -->
+      <div class="h-full overflow-y-auto">
+        <%= turbo_frame_tag "point-details", class: "block" do %>
+          <div class="h-full flex items-center justify-center text-gray-500 text-sm">
+            Select a point to view details
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

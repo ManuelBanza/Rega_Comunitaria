@@ -1,0 +1,85 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+lixo_para_recolher:
+  name: "Lixo para recolher"
+  description: "..."
+  color: "#DC2626"
+  active: true
+  portfolio: dau
+
+esplanada_medidas_irregulares:
+  name: "Esplanada medidas irregulares"
+  description: "..."
+  color: "#16A34A"
+  active: true
+  portfolio: dau
+
+estacionamento_abusivo:
+  name: "Estacionamento Abusivo"
+  description: "..."
+  color: "#EA580C"
+  active: true
+  portfolio: dep
+
+acessibilidade_pedonal:
+  name: "Acessibilidade Pedonal"
+  description: "..."
+  color: "#2563EB"
+  active: true
+  portfolio: dep
+
+pilarete_danificado:
+  name: "Pilarete danificado"
+  description: "..."
+  color: "#7C3AED"
+  active: true
+  portfolio: dep
+
+mobiliario_urbano_danificado:
+  name: "Mobiliário urbano danificado"
+  description: "..."
+  color: "#C2410C"
+  active: true
+  portfolio: dep
+
+caldeira_vazia:
+  name: "Caldeira vazia"
+  description: "..."
+  color: "#059669"
+  active: true
+  portfolio: dep
+
+caldeira_com_cepo:
+  name: "Caldeira com cepo"
+  description: "..."
+  color: "#0D9488"
+  active: true
+  portfolio: dep
+
+deservagem_areas_verdes:
+  name: "Deservagem em áreas verdes"
+  description: "..."
+  color: "#65A30D"
+  active: true
+  portfolio: dep
+
+bebedouro_entupido_avariado:
+  name: "Bebedouro entupido/avariado"
+  description: "..."
+  color: "#0891B2"
+  active: true
+  portfolio: dep
+
+consumo_drogas:
+  name: "Consumo drogas"
+  description: "..."
+  color: "#BE123C"
+  active: true
+  portfolio: dis
+
+pessoas_sem_abrigo:
+  name: "Pessoas em situação de sem abrigo (Solicitar ajuda)"
+  description: "..."
+  color: "#7C2D12"
+  active: true
+  portfolio: dis

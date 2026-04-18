@@ -1,0 +1,133 @@
+<div class="min-h-screen bg-gray-50 py-8">
+  <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+    <!-- Header -->
+    <div class="mb-8">
+      <div class="flex items-end justify-between">
+        <div>
+          <nav class="flex mb-2" aria-label="Breadcrumb">
+            <ol class="inline-flex items-center space-x-1 md:space-x-3">
+              <li class="inline-flex items-center">
+                <%= link_to dashboard_path, class: "inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-600" do %>
+                  <svg
+                    class="w-3 h-3 mr-2.5"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                  >
+                    <path
+                      d="m19.707 9.293-2-2-7-7a1 1 0 0 0-1.414 0l-7 7-2 2a1 1 0 0 0 1.414 1.414L2 10.414V18a2 2 0 0 0 2 2h3a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h3a2 2 0 0 0 2-2v-7.586l.293.293a1 1 0 0 0 1.414-1.414Z"
+                    />
+                  </svg>
+                  Dashboard
+                <% end %>
+              </li>
+
+              <li>
+                <div class="flex items-center">
+                  <svg
+                    class="w-3 h-3 text-gray-400 mx-1"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="m9 5 7 7-7 7"
+                    ></path>
+                  </svg>
+
+                  <%= link_to "Pontos", dashboard_points_path, class: "ml-1 text-sm font-medium text-gray-700 hover:text-blue-600 md:ml-2" %>
+                </div>
+              </li>
+
+              <li>
+                <div class="flex items-center">
+                  <svg
+                    class="w-3 h-3 text-gray-400 mx-1"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="m9 5 7 7-7 7"
+                    ></path>
+                  </svg>
+
+                  <%= link_to truncate(@point.title, length: 25), dashboard_point_path(@point), class: "ml-1 text-sm font-medium text-gray-700 hover:text-blue-600 md:ml-2" %>
+                </div>
+              </li>
+
+              <li aria-current="page">
+                <div class="flex items-center">
+                  <svg
+                    class="w-3 h-3 text-gray-400 mx-1"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="m9 5 7 7-7 7"
+                    ></path>
+                  </svg>
+
+                  <span class="ml-1 text-sm font-medium text-gray-500 md:ml-2">
+                    Editar
+                  </span>
+                </div>
+              </li>
+            </ol>
+          </nav>
+
+          <h1 class="text-3xl font-bold text-gray-900">Editar Ponto</h1>
+        </div>
+
+        <div class="flex space-x-3">
+          <%= link_to root_path(point: @point.slug), class: "inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 whitespace-nowrap" do %>
+            <svg
+              class="w-4 h-4 mr-2"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-1.447-.894L15 9m0 8V9m0 0L9 7"
+              ></path>
+            </svg>
+            Ver no mapa
+          <% end %>
+          <%= link_to dashboard_point_path(@point), class: "inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" do %>
+            <svg
+              class="w-4 h-4 mr-2"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M10 19l-7-7m0 0l7-7m-7 7h18"
+              ></path>
+            </svg>
+            Voltar
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form Card -->
+    <div class="bg-white shadow-lg rounded-lg overflow-hidden">
+      <%= render "form" %>
+    </div>
+  </div>
+</div>

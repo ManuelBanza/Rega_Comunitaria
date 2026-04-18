@@ -1,0 +1,218 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+# DAU - Divisão de Ambiente Urbano points
+lixo_rua_augusta:
+  user: admin_user
+  theme: lixo_para_recolher
+  portfolio: dau
+  title: "Lixo acumulado na Rua Augusta"
+  description: "Contentores transbordando com lixo espalhado no passeio"
+  intervention_type: "operational"
+  latitude: 38.722252
+  longitude: -9.139337
+  slug: "lixo_rua_augusta_01"
+  created_at: <%= 5.days.ago %>
+  updated_at: <%= 5.days.ago %>
+
+esplanada_irregular_bairro_alto:
+  user: regular_user
+  theme: esplanada_medidas_irregulares
+  portfolio: dau
+  title: "Esplanada com medidas irregulares no Bairro Alto"
+  description: "Esplanada ocupa mais espaço público do que licenciado"
+  intervention_type: "planning"
+  latitude: 38.713889
+  longitude: -9.145833
+  slug: "esplanada_bairro_02"
+  created_at: <%= 4.days.ago %>
+  updated_at: <%= 4.days.ago %>
+
+# DEP - Divisão de Espaço Público points
+estacionamento_passeio_chiado:
+  user: admin_user
+  theme: estacionamento_abusivo
+  portfolio: dep
+  title: "Estacionamento em passeio no Chiado"
+  description: "Veículo estacionado em cima do passeio, impedindo circulação pedonal"
+  intervention_type: "operational"
+  latitude: 38.710833
+  longitude: -9.142222
+  slug: "estac_chiado_03"
+  created_at: <%= 3.days.ago %>
+  updated_at: <%= 3.days.ago %>
+
+rampa_acesso_bloqueada:
+  user: regular_user
+  theme: acessibilidade_pedonal
+  portfolio: dep
+  title: "Rampa de acesso bloqueada por mobiliário"
+  description: "Rampa para pessoas com mobilidade reduzida obstruída"
+  intervention_type: "planning"
+  latitude: 38.736946
+  longitude: -9.142685
+  slug: "rampa_acesso_04"
+  created_at: <%= 2.days.ago %>
+  updated_at: <%= 2.days.ago %>
+
+pilarete_partido_santos:
+  user: admin_user
+  theme: pilarete_danificado
+  portfolio: dep
+  title: "Pilarete danificado em Santos"
+  description: "Pilarete partido, criando perigo para peões e veículos"
+  intervention_type: "operational"
+  latitude: 38.708663
+  longitude: -9.136556
+  slug: "pilarete_santos_05"
+  created_at: <%= 7.days.ago %>
+  updated_at: <%= 7.days.ago %>
+
+banco_vandalizado:
+  user: regular_user
+  theme: mobiliario_urbano_danificado
+  portfolio: dep
+  title: "Banco de jardim vandalizado"
+  description: "Banco público com grafittis e estrutura danificada"
+  intervention_type: "planning"
+  latitude: 38.744125
+  longitude: -9.158843
+  slug: "banco_vandal_06"
+  created_at: <%= 6.days.ago %>
+  updated_at: <%= 6.days.ago %>
+
+caldeira_sem_arvore:
+  user: admin_user
+  theme: caldeira_vazia
+  portfolio: dep
+  title: "Caldeira vazia na Avenida da Liberdade"
+  description: "Caldeira sem árvore há vários meses"
+  intervention_type: "operational"
+  latitude: 38.729837
+  longitude: -9.150370
+  slug: "caldeira_vazia_07"
+  created_at: <%= 8.days.ago %>
+  updated_at: <%= 8.days.ago %>
+
+caldeira_cepo_seco:
+  user: regular_user
+  theme: caldeira_com_cepo
+  portfolio: dep
+  title: "Caldeira com cepo seco"
+  description: "Árvore morta que precisa ser removida"
+  intervention_type: "planning"
+  latitude: 38.714722
+  longitude: -9.135000
+  slug: "caldeira_cepo_08"
+  created_at: <%= 9.days.ago %>
+  updated_at: <%= 9.days.ago %>
+
+jardim_sem_manutencao:
+  user: admin_user
+  theme: deservagem_areas_verdes
+  portfolio: dep
+  title: "Jardim com ervas daninhas"
+  description: "Área verde necessita de deservagem urgente"
+  intervention_type: "operational"
+  latitude: 38.720000
+  longitude: -9.140000
+  slug: "jardim_ervas_09"
+  created_at: <%= 10.days.ago %>
+  updated_at: <%= 10.days.ago %>
+
+bebedouro_entupido_rossio:
+  user: regular_user
+  theme: bebedouro_entupido_avariado
+  portfolio: dep
+  title: "Bebedouro entupido no Rossio"
+  description: "Bebedouro público sem funcionamento"
+  intervention_type: "planning"
+  latitude: 38.713611
+  longitude: -9.139167
+  slug: "bebedouro_rossio_10"
+  created_at: <%= 1.day.ago %>
+  updated_at: <%= 1.day.ago %>
+
+# DIS - Divisão de Intervenção Social points
+consumo_drogas_intendente:
+  user: admin_user
+  theme: consumo_drogas
+  portfolio: dis
+  title: "Consumo de drogas no Largo do Intendente"
+  description: "Grupo de pessoas consumindo substâncias em espaço público"
+  intervention_type: "operational"
+  latitude: 38.718889
+  longitude: -9.135278
+  slug: "consumo_intend_11"
+  created_at: <%= 12.days.ago %>
+  updated_at: <%= 12.days.ago %>
+
+pessoa_sem_abrigo_cais_sodre:
+  user: regular_user
+  theme: pessoas_sem_abrigo
+  portfolio: dis
+  title: "Pessoa em situação de sem-abrigo no Cais do Sodré"
+  description: "Pessoa necessita de apoio e encaminhamento para serviços sociais"
+  intervention_type: "planning"
+  latitude: 38.706944
+  longitude: -9.144722
+  slug: "sem_abrigo_cais_12"
+  created_at: <%= 15.days.ago %>
+  updated_at: <%= 15.days.ago %>
+
+# Recent reports
+estacionamento_lugar_deficiente:
+  user: another_regular_user
+  theme: estacionamento_abusivo
+  portfolio: dep
+  title: "Estacionamento em lugar de deficiente"
+  description: "Veículo sem dístico em lugar reservado a pessoas com deficiência"
+  intervention_type: "operational"
+  latitude: 38.715000
+  longitude: -9.140000
+  slug: "estac_defic_13"
+  created_at: <%= Time.current %>
+  updated_at: <%= Time.current %>
+
+passadeira_bloqueada:
+  user: admin_user
+  theme: acessibilidade_pedonal
+  portfolio: dep
+  title: "Passadeira bloqueada por veículo"
+  description: "Carro estacionado sobre passadeira"
+  intervention_type: "planning"
+  latitude: 38.725000
+  longitude: -9.145000
+  slug: "passadeira_bloq_14"
+  created_at: <%= Time.current %>
+  updated_at: <%= Time.current %>
+
+# Polygon point - area report
+area_obras_largo:
+  user: admin_user
+  theme: lixo_para_recolher
+  portfolio: dau
+  title: "Área de obras no Largo do Intendente"
+  description: "Zona de obras sem sinalização adequada na área do largo"
+  intervention_type: "operational"
+  latitude: 38.719500
+  longitude: -9.135500
+  geometry_type: "polygon"
+  geometry_coordinates: '[[[-9.136,38.720],[-9.135,38.720],[-9.135,38.719],[-9.136,38.719],[-9.136,38.720]]]'
+  slug: "area_obras_15"
+  created_at: <%= Time.current %>
+  updated_at: <%= Time.current %>
+
+rota_autocarros_intendente:
+  user: admin_user
+  theme: lixo_para_recolher
+  portfolio: dau
+  title: "Rota de autocarro com problemas no Intendente"
+  description: "Percurso com pavimento danificado ao longo da rota"
+  intervention_type: "planning"
+  latitude: 38.719000
+  longitude: -9.136000
+  geometry_type: "line"
+  geometry_coordinates: '[[-9.137,38.718],[-9.136,38.719],[-9.135,38.720],[-9.134,38.721]]'
+  slug: "rota_autocar_16"
+  created_at: <%= Time.current %>
+  updated_at: <%= Time.current %>

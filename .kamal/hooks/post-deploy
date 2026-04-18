@@ -1,0 +1,10 @@
+#!/bin/bash
+set -e
+
+echo "🚀 Post-deploy: Running database migrations..."
+
+# Run any pending migrations
+kamal app exec "bin/rails db:migrate"
+
+echo "✅ Database migrations completed"
+echo "🏁 Post-deploy hook finished"
